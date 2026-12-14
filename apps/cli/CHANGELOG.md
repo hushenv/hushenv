@@ -1,5 +1,19 @@
 # hushenv
 
+## 0.5.2
+
+### Patch Changes
+
+- [#59](https://github.com/hushenv/hushenv/pull/59) [`8145701`](https://github.com/hushenv/hushenv/commit/81457016dc68ede8d4e4ce4a02e393af045a5e49) Thanks [@lasalasa](https://github.com/lasalasa)! - Require `cross-spawn` 7.1.1 or later, which fixes three command and argument
+  injection issues on Windows in the library `hushenv run` uses to start your
+  command (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f).
+
+  Fresh installs already resolved to a fixed version; this raises the minimum so
+  existing installs pick it up on upgrade. macOS and Linux were not affected.
+
+- Updated dependencies []:
+  - @hushenv/vault-core@0.5.2
+
 ## 0.5.1
 
 ### Patch Changes
