@@ -5,6 +5,33 @@ import { recordAudit } from '../audit.js';
 import { loadEnvFiles } from '../env-files.js';
 import { collectRefs, resolveRefs } from '../resolve.js';
 
+const MASTER_KEY_VAR = 'HUSHENV_MASTER_KEY';
+
+/**
+ * The child's environment: resolved env-file values, overridden by the parent
+ * environment (an already-set variable wins, as with dotenv).
+ *
+ * HUSHENV_MASTER_KEY is always removed. The child needs the resolved secrets,
+ * never the key that decrypts the whole vault - and an app that logs or
+ * reports its environment would otherwise leak it. Windows environment names
+ * are case-insensitive, so the match is too on that platform.
+ */
+export function buildChildEnv(
+  resolved: Record<string, string>,
+  parentEnv: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform = process.platform,
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...resolved, ...parentEnv };
+  for (const name of Object.keys(env)) {
+    const isMasterKey =
+      platform === 'win32'
+        ? name.toUpperCase() === MASTER_KEY_VAR
+        : name === MASTER_KEY_VAR;
+    if (isMasterKey) delete env[name];
+  }
+  return env;
+}
+
 /**
  * The core invariant: plaintext exists only in the child process
  * environment, in memory, at exec time. Nothing resolved is ever written to
@@ -54,7 +81,7 @@ export function runCommand(files: string[], cmd: string[]): void {
 
   recordAudit('run', { project, meta: { count: used.length, names: used } });
 
-  const childEnv = { ...resolved, ...process.env };
+  const childEnv = buildChildEnv(resolved, process.env);
   const child = spawn(cmd[0] as string, cmd.slice(1), {
     stdio: 'inherit',
     env: childEnv,

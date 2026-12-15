@@ -140,6 +140,10 @@ export HUSHENV_MASTER_KEY="<32 bytes, base64>"
 
 `hushenv init` prints exactly this fallback if no OS keychain is reachable.
 
+`hushenv run` never passes `HUSHENV_MASTER_KEY` on to the command it starts:
+the child gets the resolved secrets, not the key that decrypts the vault. A
+command that itself calls `hushenv` therefore needs the key supplied again.
+
 ## Security model — honest version
 
 What this protects against:
