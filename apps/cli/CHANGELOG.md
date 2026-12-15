@@ -1,5 +1,22 @@
 # hushenv
 
+## 0.5.3
+
+### Patch Changes
+
+- [#56](https://github.com/hushenv/hushenv/pull/56) [`681901a`](https://github.com/hushenv/hushenv/commit/681901a922473f4ca0a4c6c42628f6e796a3c1e2) Thanks [@lasalasa](https://github.com/lasalasa)! - `hushenv run` no longer passes `HUSHENV_MASTER_KEY` to the command it starts.
+
+  With the key supplied through the environment (CI, containers), the child
+  process inherited it along with the resolved secrets. An app that logged or
+  reported its environment would leak the key that decrypts the whole vault. The
+  child now receives the resolved values only.
+
+  If the command you run calls `hushenv` again, that nested call no longer sees
+  the key in this mode. Keychain-based setups are unaffected.
+
+- Updated dependencies []:
+  - @hushenv/vault-core@0.5.3
+
 ## 0.5.2
 
 ### Patch Changes
